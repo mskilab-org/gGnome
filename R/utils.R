@@ -71,7 +71,9 @@ convex.basis = function(A,
 
     if (!is.null(exclude.basis)){
         exclude.basis = sign(exclude.basis)
-        exclude.basis = exclude.basis[rowSums(exclude.basis)>0, ]
+        ## drop = FALSE: a single surviving row must stay a matrix, else nrow() below
+        ## is NULL and the guards fail with "argument is of length zero" (issue #164)
+        exclude.basis = exclude.basis[rowSums(exclude.basis)>0, , drop = FALSE]
         if (nrow(exclude.basis) == 0){
             exclude.basis = NULL
         }
@@ -79,7 +81,7 @@ convex.basis = function(A,
 
     if (!is.null(exclude.range)){
         exclude.range = sign(exclude.range)
-        exclude.range = exclude.range[rowSums(exclude.range)>0, ]
+        exclude.range = exclude.range[rowSums(exclude.range)>0, , drop = FALSE]
         if (nrow(exclude.range) == 0){
             exclude.range = NULL
         }
@@ -207,7 +209,7 @@ convex.basis = function(A,
         ## only keep vectors that fail to intersect all vectors "exclude" in matrix
         if (!is.null(exclude.range)){
             A_i_abs = abs(A) %*% t(K_i)
-            if ((as.numeric(nrow(exclude.range))*as.numeric*ncol(A_i_abs))>maxchunks){
+            if ((as.numeric(nrow(exclude.range))*as.numeric(ncol(A_i_abs)))>maxchunks){
                 print('Exceeding maximum number of chunks in convex.basis computation')
                 stop('Exceeding maximum number of chunks in convex.basis computation')
             }
@@ -271,7 +273,7 @@ all.paths = function(A, all = F, ALL = F, sources = c(), sinks = c(), source.ver
     A = A[node.ix, node.ix]
 
     if (!is.null(exclude))
-        exclude = sign(abs(exclude[, node.ix]))
+        exclude = sign(abs(exclude[, node.ix, drop = FALSE]))
 
     ij = Matrix::which(A!=0, arr.ind = T)
     B = Matrix::sparseMatrix(c(ij[,1], ij[,2]), rep(1:nrow(ij), 2), x = rep(c(-1, 1), each = nrow(ij)), dims = c(nrow(A), nrow(ij)))
