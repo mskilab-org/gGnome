@@ -753,6 +753,14 @@ test_that('gWalk works', {
   expect_warning(gw$json(save = FALSE, include.graph = FALSE, nfields = protected_nfields))
   expect_warning(gw$json(save = FALSE, include.graph = FALSE, nfields = c('no_such_nfield')))
 
+  ## nfields naming a field that exists only on edges must be dropped (with a warning),
+  ## not carried through to the node query, which then errors on the missing column
+  edge_only_nfields = setdiff(names(gw$edges$dt), names(gw$nodes$dt))
+  expect_gt(length(edge_only_nfields), 0)
+  jj_edge_nfield = expect_warning(gw$json(save = FALSE, include.graph = FALSE, nfields = edge_only_nfields[1]))
+  expect_vector(jj_edge_nfield$walks)
+  expect_false(edge_only_nfields[1] %in% names(jj_edge_nfield$walks[[1]]$iids))
+
   gw$nodes$mark(iiid = 2)
   gw$edges$mark(ccid = seq_along(gw$edges))
   jlist = gw$json(save = FALSE, include.graph = FALSE, efields = 'ccid', nfields = 'iiid')

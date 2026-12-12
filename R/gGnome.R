@@ -8052,7 +8052,7 @@ gWalk = R6::R6Class("gWalk", ## GWALKS
                         missing_nfields = setdiff(nfields, names(self$nodes$dt))
                         if (length(missing_nfields) > 0){
                             warning(sprintf('Invalid nfields value/s provided: "%s". These fields were not found in the gWalk and since will be ignored.', paste(missing_nfields, collapse = '" ,"')))
-                            nfields = intersect(nfields, names(self$edges$dt))
+                            nfields = intersect(nfields, names(self$nodes$dt))
                         }
                                         #########temporary fix for json unique iids - SC start
                         snu[,iid := 1:.N, by = "listid"]
